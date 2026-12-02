@@ -1,6 +1,12 @@
 <resources>
     <string name="app_name">Infinite Chrono: App Lock</string>
+    <string name="app_description">100% offline, ad-free time password and biometric app locker by Infinite Studio.</string>
     <string name="overlay_prompt_title">Allow Infinite Chrono to appear on top</string>
     <string name="overlay_prompt_message">To cover a protected app with the lock screen, Android needs the Display over other apps permission. AppLock only draws its lock and never reads your screen.</string>
     <string name="usage_warning_banner">Usage access is off, so AppLock cannot see when a locked app opens.</string>
+    <string name="apps_to_lock_title">Apps to lock</string>
+    <string name="break_in_logs_title">Break-in alerts</string>
+    <string name="disguise_calculator">Calculator</string>
+    <string name="disguise_clock">Clock</string>
+    <string name="disguise_default">Infinite Chrono: App Lock</string>
 </resources>
