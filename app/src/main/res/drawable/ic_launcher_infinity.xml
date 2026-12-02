@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep Obsidian Rounded Square Background -->
+    <path android:pathData="M24,6 L84,6 A18,18 0 0,1 102,24 L102,84 A18,18 0 0,1 84,102 L24,102 A18,18 0 0,1 6,84 L6,24 A18,18 0 0,1 24,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="102"
+                android:endY="102"
+                android:startX="6"
+                android:startY="6"
+                android:type="linear">
+                <item
+                    android:color="#0B1320"
+                    android:offset="0.0" />
+                <item
+                    android:color="#102530"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Subtle Chrono Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,18 A36,36 0 1,1 53.99,18 Z"
+        android:strokeAlpha="0.28"
+        android:strokeColor="#00D09C"
+        android:strokeWidth="2.5" />
+    <!-- Infinity Chrono Mark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,42 C26.5,42 21,47.2 21,54 C21,60.8 26.5,66 34,66 C42.8,66 49.5,58 54,54 C58.5,50 65.2,42 74,42 C81.5,42 87,47.2 87,54 C87,60.8 81.5,66 74,66 C65.2,66 58.5,58 54,54 C49.5,50 42.8,42 34,42 Z"
+        android:strokeColor="#00D09C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7.5" />
+    <!-- Center Padlock Dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,50 A4,4 0 1,0 54,58 A4,4 0 1,0 54,50 Z" />
+</vector>
