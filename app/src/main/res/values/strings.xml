@@ -1,32 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Infinite Chrono: App Lock</string>
-    <string name="app_name_short">Infinite Chrono</string>
-    <string name="brand_title">INFINITE STUDIO</string>
-    <string name="brand_subtitle">Infinite Chrono: App Lock</string>
-    <string name="offline_adfree_tag">100% OFFLINE • AD-FREE</string>
-
-    <string name="disguise_calculator">Calculator</string>
-    <string name="disguise_clock">Clock</string>
-
-    <string name="status_protected">● Protected</string>
-    <string name="status_paused">○ Paused</string>
-    <string name="test_lock">Test Lock</string>
-
-    <string name="keep_running_title">Keep AppLock Running</string>
-    <string name="keep_running_subtitle">Exclude from battery optimization so Android never kills background protection</string>
-    <string name="keep_running_active">Battery optimization ignored ✓</string>
-
-    <string name="apps_to_lock_title">Apps to Lock</string>
-    <string name="apps_to_lock_subtitle">%d protected apps</string>
-
     <string name="overlay_prompt_title">Allow Infinite Chrono to appear on top</string>
-    <string name="overlay_prompt_message">To cover a protected app with the lock screen, Android needs the &apos;Display over other apps&apos; permission. AppLock only draws its lock. It never reads what&apos;s on your screen.</string>
-    <string name="usage_warning_banner">Usage access is off, so AppLock can&apos;t see when a locked app opens.</string>
-    <string name="usage_prompt_title">Allow usage access</string>
-    <string name="usage_prompt_message">Infinite Chrono uses Usage Access completely offline to detect when a protected app opens and show your lock screen.</string>
-    <string name="monitor_notification_text">Infinite Chrono protection active</string>
-
-    <string name="break_in_logs_title">Break-in Alerts</string>
-    <string name="share_link">https://t.me/InfiniteStudioBD</string>
+    <string name="overlay_prompt_message">To cover a protected app with the lock screen, Android needs the Display over other apps permission. AppLock only draws its lock and never reads your screen.</string>
+    <string name="usage_warning_banner">Usage access is off, so AppLock cannot see when a locked app opens.</string>
 </resources>
