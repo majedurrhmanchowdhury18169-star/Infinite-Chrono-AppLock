@@ -20,9 +20,12 @@
     <string name="apps_to_lock_title">Apps to Lock</string>
     <string name="apps_to_lock_subtitle">%d protected apps</string>
 
-    <string name="accessibility_service_label">Infinite Chrono App Lock Engine</string>
-    <string name="accessibility_service_description">Monitors foreground app launches completely offline to protect your locked apps with dynamic time passwords.</string>
-    <string name="device_admin_description">Protects Infinite Chrono: App Lock against unauthorized uninstallation.</string>
+    <string name="overlay_prompt_title">Allow Infinite Chrono to appear on top</string>
+    <string name="overlay_prompt_message">To cover a protected app with the lock screen, Android needs the &apos;Display over other apps&apos; permission. AppLock only draws its lock. It never reads what&apos;s on your screen.</string>
+    <string name="usage_warning_banner">Usage access is off, so AppLock can&apos;t see when a locked app opens.</string>
+    <string name="usage_prompt_title">Allow usage access</string>
+    <string name="usage_prompt_message">Infinite Chrono uses Usage Access completely offline to detect when a protected app opens and show your lock screen.</string>
+    <string name="monitor_notification_text">Infinite Chrono protection active</string>
 
     <string name="break_in_logs_title">Break-in Alerts</string>
     <string name="share_link">https://t.me/InfiniteStudioBD</string>

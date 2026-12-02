@@ -3,6 +3,7 @@ package com.infinitestudio.chronoapplock.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import com.infinitestudio.chronoapplock.engine.AppLockState
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -201,6 +202,9 @@ class PrefsManager(context: Context) {
     }
 
     fun getLockedCount(): Int = getLockedPackages().size
+
+    fun isTemporarilyUnlocked(packageName: String): Boolean =
+        AppLockState.isTemporarilyUnlocked(packageName, relockTiming)
 
     /**
      * Computes the expected unlock code for the active LockMode at the given Calendar time.

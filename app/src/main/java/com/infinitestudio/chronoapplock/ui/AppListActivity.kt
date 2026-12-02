@@ -12,10 +12,13 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
+import com.infinitestudio.chronoapplock.R
 import com.infinitestudio.chronoapplock.data.PrefsManager
 import com.infinitestudio.chronoapplock.databinding.ActivityAppListBinding
 import com.infinitestudio.chronoapplock.databinding.ItemAppBinding
+import com.infinitestudio.chronoapplock.util.PermissionHelper
 import java.util.concurrent.Executors
 
 /**
@@ -88,6 +91,20 @@ class AppListActivity : AppCompatActivity() {
 
         updateLockedBadge()
         loadInstalledApps()
+        maybePromptUsageAccess()
+    }
+
+    private fun maybePromptUsageAccess() {
+        if (!PermissionHelper.hasUsageStatsPermission(this)) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.usage_prompt_title)
+                .setMessage(R.string.usage_prompt_message)
+                .setPositiveButton("Open settings") { _, _ ->
+                    PermissionHelper.openUsageAccessSettings(this)
+                }
+                .setNegativeButton("Not now", null)
+                .show()
+        }
     }
 
     override fun onDestroy() {

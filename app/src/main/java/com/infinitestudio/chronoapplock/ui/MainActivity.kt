@@ -1,7 +1,6 @@
 package com.infinitestudio.chronoapplock.ui
 
 import android.Manifest
-import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -15,6 +14,7 @@ import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -24,13 +24,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.infinitestudio.chronoapplock.R
 import com.infinitestudio.chronoapplock.data.PrefsManager
 import com.infinitestudio.chronoapplock.databinding.ActivityMainBinding
-import com.infinitestudio.chronoapplock.receiver.AppLockDeviceAdminReceiver
-import com.infinitestudio.chronoapplock.service.AppLockAccessibilityService
+import com.infinitestudio.chronoapplock.service.AppLockMonitorService
 import com.infinitestudio.chronoapplock.util.DisguiseManager
+import com.infinitestudio.chronoapplock.util.PermissionHelper
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -44,6 +46,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: PrefsManager
     private val clockHandler = Handler(Looper.getMainLooper())
     private var suppressSwitchCallbacks = false
+    private var hasShownLaunchOverlayPrompt = false
+    private var pendingEnableProtection = false
 
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -68,12 +72,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val deviceAdminLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) {
-        syncUiFromPrefs()
-    }
-
     private val clockRunnable = object : Runnable {
         override fun run() {
             updateClockAndPreview()
@@ -89,14 +87,29 @@ class MainActivity : AppCompatActivity() {
         prefs = PrefsManager(this)
         setupListeners()
         syncUiFromPrefs()
+
+        if (!PermissionHelper.hasOverlayPermission(this)) {
+            hasShownLaunchOverlayPrompt = true
+            binding.root.post { showOverlayPermissionBottomSheet() }
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        if (pendingEnableProtection && PermissionHelper.hasAllMonitorPermissions(this)) {
+            pendingEnableProtection = false
+            prefs.isProtected = true
+        }
         syncUiFromPrefs()
+        ensureMonitorServiceState()
         updateClockAndPreview()
         clockHandler.removeCallbacks(clockRunnable)
         clockHandler.post(clockRunnable)
+
+        if (!hasShownLaunchOverlayPrompt && !PermissionHelper.hasOverlayPermission(this)) {
+            hasShownLaunchOverlayPrompt = true
+            showOverlayPermissionBottomSheet()
+        }
     }
 
     override fun onPause() {
@@ -127,19 +140,37 @@ class MainActivity : AppCompatActivity() {
         binding.switchProtection.setOnCheckedChangeListener { _, isChecked ->
             if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
             if (isChecked) {
-                if (!AppLockAccessibilityService.isServiceEnabled(this)) {
-                    suppressSwitchCallbacks = true
-                    binding.switchProtection.isChecked = false
-                    suppressSwitchCallbacks = false
-                    promptAccessibilityPermission()
-                } else {
-                    prefs.isProtected = true
-                    syncProtectionBadge()
+                when {
+                    !PermissionHelper.hasOverlayPermission(this) -> {
+                        pendingEnableProtection = true
+                        suppressSwitchCallbacks = true
+                        binding.switchProtection.isChecked = false
+                        suppressSwitchCallbacks = false
+                        showOverlayPermissionBottomSheet()
+                    }
+                    !PermissionHelper.hasUsageStatsPermission(this) -> {
+                        pendingEnableProtection = true
+                        suppressSwitchCallbacks = true
+                        binding.switchProtection.isChecked = false
+                        suppressSwitchCallbacks = false
+                        showUsageAccessDialog()
+                    }
+                    else -> {
+                        prefs.isProtected = true
+                        syncProtectionBadge()
+                        ensureMonitorServiceState()
+                    }
                 }
             } else {
+                pendingEnableProtection = false
                 prefs.isProtected = false
                 syncProtectionBadge()
+                ensureMonitorServiceState()
             }
+        }
+
+        binding.btnFixUsageAccess.setOnClickListener {
+            PermissionHelper.openUsageAccessSettings(this)
         }
 
         binding.cardKeepRunning.setOnClickListener {
@@ -248,29 +279,6 @@ class MainActivity : AppCompatActivity() {
             prefs.offerLockNewApps = isChecked
         }
 
-        binding.switchDeviceAdmin.setOnCheckedChangeListener { _, isChecked ->
-            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
-            val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-            val adminComponent = AppLockDeviceAdminReceiver.getComponentName(this)
-            if (isChecked) {
-                if (!dpm.isAdminActive(adminComponent)) {
-                    val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-                        putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent)
-                        putExtra(
-                            DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                            getString(R.string.device_admin_description)
-                        )
-                    }
-                    deviceAdminLauncher.launch(intent)
-                }
-            } else {
-                if (dpm.isAdminActive(adminComponent)) {
-                    dpm.removeActiveAdmin(adminComponent)
-                    syncUiFromPrefs()
-                }
-            }
-        }
-
         binding.rowWallpaperTheme.setOnClickListener { showWallpaperThemeDialog() }
         binding.rowTextColor.setOnClickListener { showTextColorDialog() }
 
@@ -321,11 +329,12 @@ class MainActivity : AppCompatActivity() {
     private fun syncUiFromPrefs() {
         suppressSwitchCallbacks = true
 
-        val serviceEnabled = AppLockAccessibilityService.isServiceEnabled(this)
-        if (!serviceEnabled && prefs.isProtected) {
-            prefs.isProtected = false
-        }
-        binding.switchProtection.isChecked = prefs.isProtected && serviceEnabled
+        val hasOverlay = PermissionHelper.hasOverlayPermission(this)
+        val hasUsage = PermissionHelper.hasUsageStatsPermission(this)
+        val allGranted = hasOverlay && hasUsage
+
+        binding.layoutUsageWarningBanner.visibility = if (hasUsage) View.GONE else View.VISIBLE
+        binding.switchProtection.isChecked = prefs.isProtected && allGranted
         syncProtectionBadge()
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -377,14 +386,14 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvRelockValue.text = prefs.relockTiming.displayName
         binding.switchBreakInAlerts.isChecked = prefs.breakInAlertsEnabled
-        binding.switchBreakInCamera.isChecked = prefs.breakInCameraEnabled
+
+        val hasCameraDeclared = PermissionHelper.isCameraDeclaredInManifest(this)
+        binding.rowBreakInCamera.visibility = if (hasCameraDeclared) View.VISIBLE else View.GONE
+        binding.switchBreakInCamera.isChecked = hasCameraDeclared && prefs.breakInCameraEnabled
+
         val logCount = prefs.getIntruderLogs().size
         binding.tvIntruderCount.text = "$logCount recorded events"
         binding.switchOfferNewApps.isChecked = prefs.offerLockNewApps
-
-        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        binding.switchDeviceAdmin.isChecked =
-            dpm.isAdminActive(AppLockDeviceAdminReceiver.getComponentName(this))
 
         binding.tvWallpaperValue.text = prefs.lockTheme.displayName
         binding.tvTextColorValue.text = prefs.lockTextColor.displayName
@@ -398,7 +407,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun syncProtectionBadge() {
-        val active = prefs.isProtected && AppLockAccessibilityService.isServiceEnabled(this)
+        val active = prefs.isProtected && PermissionHelper.hasAllMonitorPermissions(this)
         if (active) {
             binding.tvProtectionStatus.text = getString(R.string.status_protected)
             binding.tvProtectionStatus.setTextColor(
@@ -412,6 +421,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun ensureMonitorServiceState() {
+        if (prefs.isProtected && PermissionHelper.hasAllMonitorPermissions(this)) {
+            AppLockMonitorService.startService(this)
+        } else {
+            AppLockMonitorService.stopService(this)
+        }
+    }
+
+    private fun showOverlayPermissionBottomSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.bottom_sheet_overlay_permission, null)
+        view.findViewById<MaterialButton>(R.id.btnOverlayNotNow).setOnClickListener {
+            pendingEnableProtection = false
+            dialog.dismiss()
+        }
+        view.findViewById<MaterialButton>(R.id.btnOverlayOpenSettings).setOnClickListener {
+            dialog.dismiss()
+            PermissionHelper.openOverlaySettings(this)
+        }
+        dialog.setContentView(view)
+        dialog.show()
+    }
+
+    private fun showUsageAccessDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.usage_prompt_title)
+            .setMessage(R.string.usage_prompt_message)
+            .setPositiveButton("Open settings") { _, _ ->
+                PermissionHelper.openUsageAccessSettings(this)
+            }
+            .setNegativeButton("Not now") { _, _ ->
+                pendingEnableProtection = false
+            }
+            .show()
+    }
+
     private fun updateClockAndPreview() {
         val cal = Calendar.getInstance()
         val timePattern = if (prefs.is24Hour) "HH:mm" else "hh:mm"
@@ -422,21 +468,6 @@ class MainActivity : AppCompatActivity() {
         binding.tvLiveDate.text = dateText
         binding.tvActiveModeBadge.text = prefs.lockMode.displayName
         binding.tvExpectedPreview.text = prefs.getExpectedPreview(cal)
-    }
-
-    private fun promptAccessibilityPermission() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Enable App Lock Engine")
-            .setMessage(
-                "Infinite Chrono needs Accessibility permission to detect when locked apps are opened. " +
-                    "Everything runs 100% offline on your device."
-            )
-            .setPositiveButton("Open Settings") { _, _ ->
-                prefs.isProtected = true
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     private fun requestBatteryOptimizationExemption() {

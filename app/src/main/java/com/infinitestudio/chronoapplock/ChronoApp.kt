@@ -40,13 +40,26 @@ class ChronoApp : Application() {
                 description = "Alerts when repeated failed unlock attempts occur"
             }
 
+            val monitorChannel = NotificationChannel(
+                CHANNEL_MONITOR,
+                "App Lock Protection",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Keeps Infinite Chrono app protection active"
+                setShowBadge(false)
+                enableVibration(false)
+                setSound(null, null)
+            }
+
             manager.createNotificationChannel(newAppChannel)
             manager.createNotificationChannel(breakInChannel)
+            manager.createNotificationChannel(monitorChannel)
         }
     }
 
     companion object {
         const val CHANNEL_NEW_APPS = "new_app_channel"
         const val CHANNEL_BREAK_IN = "break_in_channel"
+        const val CHANNEL_MONITOR = "monitor_channel"
     }
 }
