@@ -4,10 +4,15 @@
     <string name="brand_title">INFINITE STUDIO</string>
     <string name="app_subtitle">Infinite Chrono: App Lock</string>
     <string name="app_description">100% offline, ad-free time password and biometric app locker by Infinite Studio.</string>
+    <string name="test_lock">Test Lock</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_active">Protected</string>
     <string name="cd_theme">Toggle theme</string>
     <string name="cd_test_lock">Test lock screen</string>
+    <string name="cd_arrow">Open</string>
     <string name="offline_badge">100% OFFLINE • AD-FREE</string>
     <string name="fix_now">Fix now</string>
+    <string name="section_watch_msg">WATCH MESSAGES AND INFO</string>
     <string name="section_watch_msg_info">KEEP RUNNING</string>
     <string name="keep_running_title">Keep AppLock running</string>
     <string name="keep_running_sub">Disable battery optimization</string>
