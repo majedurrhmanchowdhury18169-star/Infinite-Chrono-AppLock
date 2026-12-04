@@ -15,6 +15,7 @@
     <string name="test_lock">Test Lock</string>
     <string name="status_paused">Paused</string>
     <string name="status_active">Protected</string>
+    <string name="status_protected">Protected</string>
     <string name="cd_theme">Toggle theme</string>
     <string name="cd_test_lock">Test lock screen</string>
     <string name="cd_arrow">Open</string>
