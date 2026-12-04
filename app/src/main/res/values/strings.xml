@@ -30,6 +30,16 @@
     <string name="keep_running_title">Keep AppLock running</string>
     <string name="keep_running_sub">Disable battery optimization</string>
     <string name="keep_running_subtitle">Tap to disable battery optimization so Android keeps protection active.</string>
+    <string name="keep_running_active">Battery optimization disabled</string>
+    <string name="keep_running_inactive">Tap to disable battery optimization</string>
+    <string name="keep_running_enabled">Background protection active</string>
+    <string name="keep_running_disabled">Tap to allow background activity</string>
+    <string name="monitor_notification_title">Infinite Chrono Active</string>
+    <string name="monitor_notification_text">App lock protection is running offline</string>
+    <string name="monitor_channel_name">App Lock Protection</string>
+    <string name="monitor_channel_desc">Keeps app lock service running in background</string>
+    <string name="notification_channel_name">App Lock Protection</string>
+    <string name="notification_channel_desc">Keeps app lock service running in background</string>
     <string name="overlay_prompt_title">Allow Infinite Chrono to appear on top</string>
     <string name="overlay_prompt_message">To cover a protected app with the lock screen, Android needs the Display over other apps permission. AppLock only draws its lock and never reads your screen.</string>
     <string name="usage_prompt_title">Allow Usage Access</string>
