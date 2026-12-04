@@ -31,7 +31,10 @@
     <string name="keep_running_subtitle">Tap to disable battery optimization so Android keeps protection active.</string>
     <string name="overlay_prompt_title">Allow Infinite Chrono to appear on top</string>
     <string name="overlay_prompt_message">To cover a protected app with the lock screen, Android needs the Display over other apps permission. AppLock only draws its lock and never reads your screen.</string>
+    <string name="usage_prompt_title">Allow Usage Access</string>
+    <string name="usage_prompt_message">To detect when a protected app opens and lock it immediately, Android needs Usage Access permission. AppLock works 100% offline and never collects your data.</string>
     <string name="usage_warning_banner">Usage access is off, so AppLock cannot see when a locked app opens.</string>
+    <string name="share_link">https://t.me/InfiniteStudioBD</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
     <string name="btn_open_settings">Open settings</string>
